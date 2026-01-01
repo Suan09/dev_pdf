@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+  <h1>Сжать PDF</h1>
+  <p>Уменьшайте размер PDF-файлов, сохраняя качество. Оптимизируйте ваши документы онлайн.</p>
+
+  <form action="{% url 'pdf:compress' %}" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="upload-area">
+      <label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
+      {{ form.file.errors }}
+      <input type="file" id="{{ form.file.id_for_label }}" name="file" accept="application/pdf" required />
+      {% if form.file.errors %}
+        <div class="error">{{ form.file.errors }}</div>
+      {% endif %}
+      <span>или перетащите файл сюда</span>
+      <button type="submit" class="upload-area" id="{{ form.title.id_for_label }}">Сжать</button>
+    </div>
+  </form>
+{% endblock %}

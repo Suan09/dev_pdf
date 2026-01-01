@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+  <h1>Вход в вашу учетную запись</h1>
+
+  <form action="{% url 'users:autorization' %}" method="post">
+    {% csrf_token %}
+
+    <div class="upload-area">
+      <input type="text" id="id_username" name="username" placeholder="Введите логин" class="form-control" aria-describedby="passwordHelpBlock" required /><br>
+      <input type="password" id="id_password" name="password" placeholder="Введите пароль" class="form-control" aria-describedby="passwordHelpBlock" /><br>
+      
+      <button type="submit" class="upload-area" id="">Войти</button>
+      <a href="{% url 'users:registration' %}"><h5>или зарегистрируйтесь</h5></a>
+    </div>
+  </form>
+{% endblock %}

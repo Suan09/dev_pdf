@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+  <h1>PDF в WORD</h1>
+  <p>Конвертируйте свои PDF файлы в текстовые документы WORD с невероятной точностью.</p>
+
+  <form action="{% url 'pdf:convert' %}" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="upload-area">
+      <label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
+      {{ form.file.errors }}
+      <input type="file" id="{{ form.file.id_for_label }}" name="file" accept="application/pdf" required />
+      {% if form.file.errors %}
+        <div class="error">{{ form.file.errors }}</div>
+      {% endif %}
+      <span>или перетащите файл сюда</span>
+      <button type="submit" class="upload-area" id="{{ form.title.id_for_label }}">Конвертировать</button>
+    </div>
+  </form>
+{% endblock %}

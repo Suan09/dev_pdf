@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+  <h1>Регистрация</h1>
+
+  <form action="{% url 'users:registration' %}" method="post">
+    {% csrf_token %}
+
+    <div class="upload-area">
+      <input type="text" id="id_username" name="username" placeholder="Введите логин" class="form-control" aria-describedby="passwordHelpBlock" required /><br />
+      {% if form.email.errors %}
+        {{ form.email.errors }}
+      {% endif %}
+      <input type="email" id="id_email" name="email" placeholder="Введите email" class="form-control" aria-describedby="passwordHelpBlock" required /><br />
+      <input type="password" id="id_password" name="password" placeholder="Введите пароль" class="form-control" aria-describedby="passwordHelpBlock" required /><br />
+      {% if form.password2.errors %}
+        {{ form.password2.errors }} 
+      {% endif %}
+      <input type="password" id="id_password2" name="password2" placeholder="Введите пароль еще раз" class="form-control" aria-describedby="passwordHelpBlock" required /><br />
+
+      <button type="submit" class="upload-area" id="">Зарегистрироваться</button>
+    </div>
+  </form>
+{% endblock %}

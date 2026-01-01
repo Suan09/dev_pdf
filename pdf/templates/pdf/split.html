@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block content %}
+  <h1>Разделить PDF</h1>
+  <p>Выбирайте диапазон страниц, одну страницу или преобразовывайте каждую страницу документа в независимый PDF-файл.</p>
+
+  <form action="{% url 'pdf:split' %}" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    
+    <div class="upload-area">
+      <label for="{{ form.file.id_for_label }}">{{ form.file.label }}</label>
+      <input type="file" id="{{ form.file.id_for_label }}" name="file" accept="application/pdf" required />
+      {% if form.file.errors %}
+        <div class="error">{{ form.file.errors }}</div>
+      {% endif %}
+      <span>или перетащите файл сюда</span>
+      <button type="submit" class="upload-area" id="{{ form.title.id_for_label }}">Разделить</button>
+    </div>
+  </form>
+{% endblock %}
