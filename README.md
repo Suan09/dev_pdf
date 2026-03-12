@@ -129,3 +129,4 @@ python manage.py migrate
 ## Автор
 
 Разработано для работы с PDF файлами
+"# dev_pdf" 
