@@ -2,13 +2,12 @@ from django.contrib.auth import authenticate, login, logout
 from django.http import HttpResponseRedirect
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.contrib import messages
+
 from users.forms import LoginUserForm, RegistrationUserForm
 
 
-
-
-
-def autorization(request):
+def authorization(request):
     if request.method == 'POST':
         form = LoginUserForm(request.POST)
         if form.is_valid():
@@ -17,6 +16,8 @@ def autorization(request):
             if user and user.is_active:
                 login(request, user)
                 return HttpResponseRedirect(reverse('pdf:index'))
+            else:
+                messages.error(request, "Неверное имя пользователя или пароль")
     else:
         form = LoginUserForm()
 

@@ -4,6 +4,12 @@
   <h1>Разделить PDF</h1>
   <p>Выбирайте диапазон страниц, одну страницу или преобразовывайте каждую страницу документа в независимый PDF-файл.</p>
 
+  {% if form.errors %}
+    <div class="alert alert-error">
+      <strong>Ошибка:</strong> Пожалуйста, исправьте ошибки в форме.
+    </div>
+  {% endif %}
+
   <form action="{% url 'pdf:split' %}" method="post" enctype="multipart/form-data">
     {% csrf_token %}
     

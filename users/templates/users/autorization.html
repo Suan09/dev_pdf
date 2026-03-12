@@ -4,10 +4,14 @@
 {% block content %}
   <h1>Вход в вашу учетную запись</h1>
 
-  <form action="{% url 'users:autorization' %}" method="post">
+  <form action="{% url 'users:authorization' %}" method="post">
     {% csrf_token %}
-
     <div class="upload-area">
+      {% if messages %}
+        {% for message in messages %}
+          {{ message }}
+        {% endfor %}
+      {% endif %}
       <input type="text" id="id_username" name="username" placeholder="Введите логин" class="form-control" aria-describedby="passwordHelpBlock" required /><br>
       <input type="password" id="id_password" name="password" placeholder="Введите пароль" class="form-control" aria-describedby="passwordHelpBlock" /><br>
       

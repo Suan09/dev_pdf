@@ -2,11 +2,12 @@ import zipfile
 import PyPDF2
 import fitz
 import io
-from pdf2docx import Converter
 import tempfile
-from PIL import Image
-import pytesseract
 import subprocess
+import os
+import logging
+from django.conf import settings
+
 try:
     from docx import Document
     from docx.shared import Inches, Pt
@@ -14,62 +15,91 @@ try:
 except ImportError:
     DOCX_AVAILABLE = False
 
-def compress_pdf(uploaded_file):
-
-    pdf_bytes = uploaded_file.read()
-    pdf_document = fitz.open(stream=pdf_bytes)
-
-    compressed_document = io.BytesIO()
-    pdf_document.save(compressed_document, garbage=4, deflate=True)
-
-    compressed_document.seek(0)
-
-    return compressed_document
+logger = logging.getLogger('pdf')
 
 
 def split_pdf(upload_file):
-    zip_buffer = io.BytesIO()
+    """
+    Разделяет PDF файл на отдельные страницы.
+    
+    Args:
+        upload_file: загруженный файл
+        
+    Returns:
+        BytesIO: ZIP архив с отдельными страницами
+        
+    Raises:
+        ValueError: если файл не может быть обработан
+    """
+    try:
+        zip_buffer = io.BytesIO()
+        upload_file.seek(0)  # Убеждаемся, что файл в начале
+        pdf_reader = PyPDF2.PdfReader(upload_file)
 
-    pdf_reader = PyPDF2.PdfReader(upload_file)
+        if len(pdf_reader.pages) == 0:
+            raise ValueError("PDF файл не содержит страниц")
 
-    with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+        with zipfile.ZipFile(zip_buffer, "w", zipfile.ZIP_DEFLATED) as zip_file:
+            for page_num in range(len(pdf_reader.pages)):
+                page = pdf_reader.pages[page_num]
+                pdf_writer = PyPDF2.PdfWriter()
+                pdf_page_buffer = io.BytesIO()
 
-        for page_num in range(len(pdf_reader.pages)):
-            page = pdf_reader.pages[page_num]
-            pdf_writer = PyPDF2.PdfWriter()
-            pdf_page_buffer = io.BytesIO()
+                pdf_writer.add_page(page)
+                pdf_writer.write(pdf_page_buffer)
 
-            pdf_writer.add_page(page)
-            pdf_writer.write(pdf_page_buffer)
-
-            pdf_page_buffer.seek(0)
-
-            zip_file.writestr(f"page_{page_num}.pdf", pdf_page_buffer.read())
-            
-    zip_buffer.seek(0)
-    return zip_buffer
+                pdf_page_buffer.seek(0)
+                zip_file.writestr(f"page_{page_num + 1}.pdf", pdf_page_buffer.read())
+                
+        zip_buffer.seek(0)
+        logger.info(f"PDF файл успешно разделен на {len(pdf_reader.pages)} страниц")
+        return zip_buffer
+    except Exception as e:
+        logger.error(f"Ошибка при разделении PDF: {str(e)}")
+        raise ValueError(f"Не удалось разделить PDF файл: {str(e)}")
 
 
 def convert_pdf_to_docx(upload_file):
-    # создаем временный pdf файл 
-    with tempfile.NamedTemporaryFile(suffix='.pdf', delete=False) as temp_pdf:
-        temp_pdf.write(upload_file.read())
-        pdf_path = temp_pdf.name
-
-    # создаем временный docx файл
-    with tempfile.NamedTemporaryFile(suffix='.docx', delete=False) as temp_docx:
-        docx_path = temp_docx.name
-
-    import os
+    """
+    Конвертирует PDF файл в DOCX.
+    
+    Args:
+        upload_file: загруженный файл
+        
+    Returns:
+        BytesIO: DOCX файл
+        
+    Raises:
+        ValueError: если файл не может быть обработан
+    """
+    upload_file.seek(0)  # Убеждаемся, что файл в начале
+    temp_pdf = None
+    temp_docx = None
+    pdf_path = None
+    docx_path = None
+    ocr_pdf_path = None
     
     try:
+        # создаем временный pdf файл 
+        temp_pdf = tempfile.NamedTemporaryFile(suffix='.pdf', delete=False)
+        temp_pdf.write(upload_file.read())
+        temp_pdf.close()
+        pdf_path = temp_pdf.name
+
+        # создаем временный docx файл
+        temp_docx = tempfile.NamedTemporaryFile(suffix='.docx', delete=False)
+        temp_docx.close()
+        docx_path = temp_docx.name
+
         # проверяем, является ли pdf файл отсканированным
         is_scan = is_scan_pdf(pdf_path)
         if is_scan:
+            logger.info("Обнаружен отсканированный PDF, выполняется OCR")
             # Выполняем OCR и используем обработанный файл
             ocr_pdf_path = ocr(pdf_path)
             # Удаляем исходный файл и используем OCR-версию
-            os.remove(pdf_path)
+            if os.path.exists(pdf_path):
+                os.remove(pdf_path)
             pdf_path = ocr_pdf_path
 
         # Извлекаем текст из PDF (после OCR, если нужно)
@@ -82,14 +112,21 @@ def convert_pdf_to_docx(upload_file):
         with open(docx_path, 'rb') as f:
             docx_bytes = f.read()
 
+        logger.info(f"PDF успешно конвертирован в DOCX. Размер: {len(docx_bytes)} байт")
         return io.BytesIO(docx_bytes)
     
+    except Exception as e:
+        logger.error(f"Ошибка при конвертации PDF в DOCX: {str(e)}")
+        raise ValueError(f"Не удалось конвертировать PDF в DOCX: {str(e)}")
+    
     finally:
-        # удаляем из памяти временные файлы
-        if os.path.exists(pdf_path):
-            os.remove(pdf_path)
-        if os.path.exists(docx_path):
-            os.remove(docx_path)
+        # удаляем временные файлы
+        for file_path in [pdf_path, docx_path, ocr_pdf_path]:
+            if file_path and os.path.exists(file_path):
+                try:
+                    os.remove(file_path)
+                except Exception as e:
+                    logger.warning(f"Не удалось удалить временный файл {file_path}: {str(e)}")
 
 
 def is_scan_pdf(temp_file):
@@ -105,7 +142,7 @@ def is_scan_pdf(temp_file):
     # если текст извлекается и его достаточно много - это НЕ сканированный PDF
     # если текста мало или нет - это сканированный PDF
     text = text.strip()
-    if len(text) < 50:  # если текста меньше 50 символов - считаем сканированным
+    if len(text) == 0:  # если текста меньше 50 символов - считаем сканированным
         return True
     
     return False   
@@ -119,39 +156,52 @@ def ocr(temp_file):
         
     Returns:
         str: путь к обработанному PDF файлу с распознанным текстом
+        
+    Raises:
+        RuntimeError: если OCR не может быть выполнен
     """
-    import os
-    
     # Создаем временный файл для выходного PDF
     output_file = temp_file.replace('.pdf', '_ocr.pdf')
+    
+    # Получаем настройки из Django settings
+    ocr_languages = getattr(settings, 'OCR_LANGUAGES', 'rus+eng')
+    ocr_timeout = getattr(settings, 'OCR_TIMEOUT', 60)
     
     try:
         res = subprocess.run(
             [
                 "ocrmypdf",
-                "-l", "rus+eng",
+                "-l", ocr_languages,
                 temp_file,
                 output_file
             ],
             check=True,
-            timeout=60,  # секунд
-            capture_output=True,  # захватываем stdout и stderr
-            text=True  # автоматически декодируем в текст
+            timeout=ocr_timeout,
+            capture_output=True,
+            text=True
         )
         
         # Проверяем, что выходной файл был создан
         if not os.path.exists(output_file):
             raise FileNotFoundError(f"OCR не создал выходной файл: {output_file}")
         
+        logger.info(f"OCR успешно выполнен для файла: {temp_file}")
         return output_file
         
+    except subprocess.TimeoutExpired:
+        error_msg = f"OCR превысил таймаут ({ocr_timeout} секунд)"
+        logger.error(error_msg)
+        raise RuntimeError(error_msg)
     except subprocess.CalledProcessError as e:
         # Если ocrmypdf вернул ошибку
         error_msg = f"OCR ошибка: {e.stderr if e.stderr else 'неизвестная ошибка'}"
+        logger.error(error_msg)
         raise RuntimeError(error_msg) from e
-    except FileNotFoundError:
+    except FileNotFoundError as e:
         # Если ocrmypdf не установлен
-        raise RuntimeError("ocrmypdf не найден. Установите его: pip install ocrmypdf") from None
+        error_msg = "ocrmypdf не найден. Установите его: pip install ocrmypdf"
+        logger.error(error_msg)
+        raise RuntimeError(error_msg) from e
 
 
 def extract_text_from_pdf(pdf_path):

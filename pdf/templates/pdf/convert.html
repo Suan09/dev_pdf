@@ -5,6 +5,12 @@
   <h1>PDF в WORD</h1>
   <p>Конвертируйте свои PDF файлы в текстовые документы WORD с невероятной точностью.</p>
 
+  {% if form.errors %}
+    <div class="alert alert-error">
+      <strong>Ошибка:</strong> Пожалуйста, исправьте ошибки в форме.
+    </div>
+  {% endif %}
+
   <form action="{% url 'pdf:convert' %}" method="post" enctype="multipart/form-data">
     {% csrf_token %}
 

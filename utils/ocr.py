@@ -1,5 +1,6 @@
 import pytesseract
+from django.conf import settings
 
-
-pytesseract.pytesseract.tesseract_cmd = r"C:\\Users\\Zhandos\\Desktop\\django\\dev_pdf\\conf\\tesseract\\tesseract.exe"
+# Используем путь из настроек Django
+pytesseract.pytesseract.tesseract_cmd = getattr(settings, 'TESSERACT_CMD', None)
 

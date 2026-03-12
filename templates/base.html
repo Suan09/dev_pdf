@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
-    <title>Сжать PDF — PDF Tools</title>
+    <title>PDF Tools</title>
 
     <style>
         * {
@@ -35,7 +35,7 @@
         .logo {
             font-size: 22px;
             font-weight: bold;
-            color: #e5322d;
+            color: rgb(13, 16, 33);
         }
 
         nav {
@@ -50,7 +50,7 @@
         }
 
         nav a:hover {
-            color: #e5322d;
+            color: rgb(13, 16, 33);
         }
 
         /* MAIN */
@@ -86,14 +86,14 @@
 
         /* UPLOAD BUTTON */
         .upload-area {
-            border: 2px dashed #e5322d;
+            border: 2px dashed rgb(13, 16, 33);
             padding: 50px 30px;
             border-radius: 10px;
         }
 
         .upload-area label {
             display: inline-block;
-            background: #e5322d;
+            background: rgb(13, 16, 33);
             color: #fff;
             padding: 18px 35px;
             font-size: 18px;
@@ -102,7 +102,7 @@
         }
 
         .upload-area label:hover {
-            background: #c62824;
+            background: rgb(13, 16, 33);
         }
 
         .upload-area span {
@@ -119,7 +119,7 @@
 
         .upload-area button {
             display: inline-block;
-            background: #e5322d;
+            background:rgb(13, 16, 33);
             color: #fff;
             padding: 18px 35px;
             font-size: 18px;
@@ -129,7 +129,7 @@
         }
 
         .upload-area button:hover {
-            background: #c62824;
+            background: rgb(13, 16, 33);
         }
 
         /* FOOTER */
@@ -150,7 +150,6 @@
 
     <nav>
         <a href="{% url 'pdf:index' %}">Главная</a>
-        <a href="{% url 'pdf:compress' %}">Сжать PDF</a>
         <a href="{% url 'pdf:split' %}">Разделить PDF</a>
         <a href="{% url 'pdf:convert' %}">PDF в WORD</a>
         {% if not user.is_authenticated %}

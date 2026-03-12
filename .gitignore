@@ -20,6 +20,10 @@ wheels/
 .installed.cfg
 *.egg
 
+
+
+
+
 # Django
 *.log
 local_settings.py
@@ -27,6 +31,13 @@ db.sqlite3
 db.sqlite3-journal
 /media
 /staticfiles
+ANALYSIS_REPORT.md
+CHANGES_SUMMARY.md
+
+static/
+gostscript/
+tesseract/
+
 
 # Virtual Environment
 venv/
