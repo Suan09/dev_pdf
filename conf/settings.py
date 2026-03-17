@@ -148,7 +148,7 @@ FILE_UPLOAD_MAX_MEMORY_SIZE = MAX_UPLOAD_SIZE
 DATA_UPLOAD_MAX_MEMORY_SIZE = MAX_UPLOAD_SIZE
 
 # OCR settings
-TESSERACT_CMD = config('TESSERACT_CMD', default=r'C:\Users\Zhandos\Desktop\django\dev_pdf\conf\tesseract\tesseract.exe')
+TESSERACT_CMD = config('TESSERACT_CMD', default= os.getenv('DEFAULT'))
 OCR_LANGUAGES = config('OCR_LANGUAGES', default='rus+eng')
 OCR_TIMEOUT = config('OCR_TIMEOUT', default=60, cast=int)
 
